@@ -40,4 +40,46 @@ public class ClienteService {
 
         return List.of(); // Si algo falla, devolvemos una lista vacía para que no explote la app
     }
+
+    public boolean crearClienteEnLaravel(Cliente cliente) {
+        try {
+            String jsonCliente = gson.toJson(cliente);
+            
+            HttpRequest peticion = HttpRequest.newBuilder()
+                    .uri(URI.create(API_URL + "/clientes"))
+                    .header("Accept", "application/json")
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonCliente))
+                    .build();
+
+            HttpResponse<String> respuesta = clienteHttp.send(peticion, HttpResponse.BodyHandlers.ofString());
+
+            // Si es 200 OK o 201 Created asumimos que fue exitoso
+            return respuesta.statusCode() == 200 || respuesta.statusCode() == 201;
+        } catch (Exception e) {
+            System.out.println("Hubo un error al crear el cliente: " + e.getMessage());
+        }
+        return false;
+    }
+
+    public boolean actualizarClienteEnLaravel(Cliente cliente) {
+        try {
+            String jsonCliente = gson.toJson(cliente);
+            
+            HttpRequest peticion = HttpRequest.newBuilder()
+                    .uri(URI.create(API_URL + "/clientes/" + cliente.getId()))
+                    .header("Accept", "application/json")
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString(jsonCliente))
+                    .build();
+
+            HttpResponse<String> respuesta = clienteHttp.send(peticion, HttpResponse.BodyHandlers.ofString());
+
+            // 200 OK
+            return respuesta.statusCode() == 200;
+        } catch (Exception e) {
+            System.out.println("Hubo un error al actualizar el cliente: " + e.getMessage());
+        }
+        return false;
+    }
 }
